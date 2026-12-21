@@ -12,6 +12,13 @@ public sealed class ChangelogWindow : Window
     private static readonly ChangelogEntry[] Entries =
     [
         new(
+            "0.2.13.0 — Rewards from other plugins",
+            [
+                "Other plugins can now reward you with wind or spare springs. It's off until you allow it in Settings, under Interface.",
+                "All plugins together can give at most 24 hours of wind and 5 springs a day (winders get double the springs). Their wind never overwinds or breaks a doll.",
+                "Chat says which plugin gave each reward.",
+            ]),
+        new(
             "0.2.12.0 — Quick wind and tabs",
             [
                 "Quick wind: the main window lists up to 4 paired dolls under 75% wind, lowest first. Click a name to wind them with one spring.",

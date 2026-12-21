@@ -152,6 +152,12 @@ public class Configuration : IPluginConfiguration
     public bool ShowSpringsInServerInfoBar { get; set; }
 
     /// <summary>
+    /// Other plugins may give wind and spare springs over IPC, within a daily limit (for every character on this PC).
+    /// Off by default: the player opts in.
+    /// </summary>
+    public bool AllowPluginRewards { get; set; }
+
+    /// <summary>
     /// When true, re-run Moodles' own automation after each area change. Moodles only runs it
     /// on login and job change, so automation moodles removed by hand otherwise stay off.
     /// </summary>

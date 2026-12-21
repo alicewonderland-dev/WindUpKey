@@ -566,6 +566,18 @@ public sealed class ConfigWindow : Window, IDisposable
         }
 
         ImGui.TextDisabled("Click it to open Wind-Up Key. Dalamud's own settings can also hide or move it.");
+
+        ImGui.Spacing();
+        ImGui.TextUnformatted("Other plugins");
+        ImGui.Separator();
+        var pluginRewards = _config.AllowPluginRewards;
+        if (ImGui.Checkbox("Let other plugins reward you with wind and spare springs", ref pluginRewards))
+        {
+            _config.AllowPluginRewards = pluginRewards;
+            _config.Save();
+        }
+
+        ImGui.TextDisabled("There's a daily limit, and chat says which plugin gave it.");
     }
 
     private void SetTabbedMainWindow(bool tabbed)

@@ -49,6 +49,7 @@
     <Compile Include="..\WindUpKey\Quest\QuestResetClock.cs" Link="Plugin\Quest\QuestResetClock.cs" />
     <Compile Include="..\WindUpKey\Quest\StickerBoard.cs" Link="Plugin\Quest\StickerBoard.cs" />
     <Compile Include="..\WindUpKey\Quest\QuestRewardRules.cs" Link="Plugin\Quest\QuestRewardRules.cs" />
+    <Compile Include="..\WindUpKey\Quest\PluginRewardRules.cs" Link="Plugin\Quest\PluginRewardRules.cs" />
     <Compile Include="..\WindUpKey\Quest\QuestBoardEngine.cs" Link="Plugin\Quest\QuestBoardEngine.cs" />
     <Compile Include="..\WindUpKey\Quest\QuestRollRules.cs" Link="Plugin\Quest\QuestRollRules.cs" />
     <Compile Include="..\WindUpKey\AchievementFlags.cs" Link="Plugin\AchievementFlags.cs" />

@@ -1289,6 +1289,9 @@ public sealed class RelayClient : IDisposable
     /// <summary>The relay answered a quest spring grant (its requestId), on the framework thread; set by the plugin.</summary>
     public Action<string?>? SpringGrantSettled { get; set; }
 
+    /// <summary>The plugin a spring grant (its requestId) came from, or null for the quest board; set by the plugin.</summary>
+    public Func<string?, string?>? SpringGrantSource { get; set; }
+
     /// <summary>
     /// A batch of quest board lines for the relay to pay in springs. The board resends it under the same
     /// <paramref name="requestId"/> until the relay answers (it pays each id once), so nothing is shown when it can't go out.
@@ -3024,9 +3027,16 @@ public sealed class RelayClient : IDisposable
                 PluginChat.Print(_chat, $"You find {payload.Delta} spare {plural} waiting for you today.", PluginChat.Green);
                 break;
             case SpringReasons.Quest:
+                // Read first: settling forgets the grant.
+                var source = SpringGrantSource?.Invoke(payload.RequestId);
                 SpringGrantSettled?.Invoke(payload.RequestId);
                 if (payload.Delta > 0)
-                    PluginChat.Print(_chat, $"Quest board: {payload.Delta} spare {plural} from the board.", PluginChat.Green);
+                    PluginChat.Print(
+                        _chat,
+                        source is null
+                            ? $"Quest board: {payload.Delta} spare {plural} from the board."
+                            : $"{source} gave you {payload.Delta} spare {plural}.",
+                        PluginChat.Green);
                 break;
             case SpringReasons.Refund when payload.Delta > 0:
                 PluginChat.Print(_chat, $"{payload.Delta} spare {plural} came back to you.", PluginChat.Yellow);

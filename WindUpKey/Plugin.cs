@@ -67,6 +67,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly UnwindConfirmWindow _unwindConfirm;
     private readonly DiscordPromptWindow _discordPrompt;
     private readonly CallTravelService _callTravel;
+    private readonly PluginIpcService _pluginIpc;
 #if WINDUP_TESTING
     private readonly SelfTestController _selfTest;
 #endif
@@ -210,6 +211,7 @@ public sealed class Plugin : IDalamudPlugin
         _windowSystem.AddWindow(_discordPrompt);
         quests.GrantSprings = (lines, requestId) => _relay.Forget(_relay.SendSpringGrantAsync(lines, requestId), "quest springs");
         _relay.SpringGrantSettled = quests.OnSpringGrantSettled;
+        _relay.SpringGrantSource = quests.SpringGrantSource;
         quests.CanGrantSprings = () => _relay.IsConnected && _relay.SpringBalance is not null;
 
         var contextMenuSource = new ContextMenuWindSource(ContextMenu, ClientState, Configuration, _relay, Log);
@@ -251,11 +253,15 @@ public sealed class Plugin : IDalamudPlugin
         if (!Configuration.HasChosenRole)
             OpenMain();
 
+        // Last: other plugins may call as soon as it announces itself.
+        _pluginIpc = new PluginIpcService(PluginInterface, Configuration, _timer, quests, Framework, Log);
+
         Log.Information("WindUpKey loaded.");
     }
 
     public void Dispose()
     {
+        _pluginIpc.Dispose();
         Framework.Update -= OnFrameworkUpdate;
         ClientState.Login -= OnLogin;
         ClientState.Logout -= OnLogout;

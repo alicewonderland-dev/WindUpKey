@@ -146,16 +146,17 @@ public static class QuestBoardEngine
 
     /// <summary>
     /// Lines just completed, to be paid in springs: they join the newest batch not sent yet (up to
-    /// <see cref="MaxLinesPerGrant"/>), or start a new one with its own id.
+    /// <see cref="MaxLinesPerGrant"/>), or start a new one with its own id. Springs another plugin gave
+    /// (<paramref name="source"/>) never share a batch with the board's.
     /// </summary>
-    public static void AddSpringLines(QuestBoardState state, int lines, Func<string> newId)
+    public static void AddSpringLines(QuestBoardState state, int lines, Func<string> newId, string? source = null)
     {
         while (lines > 0)
         {
-            var open = state.PendingSpringGrants.LastOrDefault(g => !g.Sent && g.Lines < MaxLinesPerGrant);
+            var open = state.PendingSpringGrants.LastOrDefault(g => !g.Sent && g.Lines < MaxLinesPerGrant && g.Source == source);
             if (open is null)
             {
-                open = new PendingSpringGrant { RequestId = newId() };
+                open = new PendingSpringGrant { RequestId = newId(), Source = source };
                 state.PendingSpringGrants.Add(open);
             }
 

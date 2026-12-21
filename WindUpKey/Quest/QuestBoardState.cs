@@ -56,6 +56,9 @@ public sealed class QuestBoardState
     /// </summary>
     public List<PendingSpringGrant> PendingSpringGrants { get; set; } = [];
 
+    /// <summary>What other plugins gave this character today, over IPC (<see cref="PluginRewardRules"/>).</summary>
+    public PluginRewardUsage PluginRewards { get; set; } = new();
+
     public QuestBoardState Clone() => new()
     {
         Stickers = Stickers,
@@ -70,6 +73,7 @@ public sealed class QuestBoardState
         CreditedMsqQuestIds = (CreditedMsqQuestIds ?? []).ToList(),
         MsqHistorySeeded = MsqHistorySeeded,
         PendingSpringGrants = (PendingSpringGrants ?? []).Where(g => g is not null).Select(g => g.Clone()).ToList(),
+        PluginRewards = PluginRewards?.Clone() ?? new PluginRewardUsage(),
     };
 
     /// <summary>Drops null or invalid slots (a damaged or hand-edited config). Returns true when anything changed.</summary>
@@ -78,6 +82,7 @@ public sealed class QuestBoardState
         Slots ??= [];
         CreditedMsqQuestIds ??= [];
         PendingSpringGrants ??= [];
+        PluginRewards ??= new PluginRewardUsage();
         PendingSpringGrants.RemoveAll(g => g is null || g.Lines <= 0 || string.IsNullOrEmpty(g.RequestId));
         return Slots.RemoveAll(s => s is null || !s.IsValid) > 0;
     }
@@ -95,6 +100,9 @@ public sealed class PendingSpringGrant
 
     /// <summary>Sent at least once: it no longer takes new lines, so the relay's answer for it covers exactly these.</summary>
     public bool Sent { get; set; }
+
+    /// <summary>The plugin that gave them over IPC, or null for the quest board's own.</summary>
+    public string? Source { get; set; }
 
     public PendingSpringGrant Clone() => (PendingSpringGrant)MemberwiseClone();
 }

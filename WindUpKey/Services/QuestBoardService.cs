@@ -98,6 +98,18 @@ public sealed class QuestBoardService : IWindUpSource
             _config.Save();
     }
 
+    /// <summary>The plugin that gave an unpaid batch over IPC, or null for the board's own.</summary>
+    public string? SpringGrantSource(string? requestId) =>
+        Board.PendingSpringGrants.FirstOrDefault(g => string.Equals(g.RequestId, requestId, StringComparison.Ordinal))?.Source;
+
+    /// <summary>Springs another plugin gave over IPC, already within its daily allowance: paid as the board's are.</summary>
+    public void AddPluginSprings(int springs, string source)
+    {
+        QuestBoardEngine.AddSpringLines(Board, springs, () => Guid.NewGuid().ToString("N"), source);
+        _config.Save();
+        SendSpringGrants(force: true);
+    }
+
     /// <summary>
     /// Sends every unpaid batch (each keeps its id, so the relay pays it once however often it's sent), at most every
     /// <see cref="GrantResendInterval"/> unless <paramref name="force"/>.
@@ -277,7 +289,8 @@ public sealed class QuestBoardService : IWindUpSource
     /// RelayClient.Tick, which can run after this service's tick in the same frame: until then the active board, role
     /// and wind are still the previous character's, and the game reads are already the new one's.
     /// </summary>
-    private bool IsActiveCharacterReady() =>
+    /// <summary>The logged-in character is loaded, has a role, and its profile is the active one.</summary>
+    public bool IsActiveCharacterReady() =>
         _clientState.IsLoggedIn
         && _config.HasChosenRole
         && _facts.IsLoaded

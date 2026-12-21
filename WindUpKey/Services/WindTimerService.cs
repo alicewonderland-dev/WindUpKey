@@ -405,6 +405,20 @@ public sealed class WindTimerService
     }
 
     /// <summary>
+    /// Wind another plugin gave over IPC: normal wind only, up to max, so it never overwinds or breaks the doll. The echo
+    /// names the plugin and is sized to what it gave, not what fit, so the doll can't tell the timer reached max.
+    /// </summary>
+    public void AddPluginWind(double hours, string pluginName)
+    {
+        if (!_config.IsDoll || _config.IsOnVacation || hours <= 0)
+            return;
+
+        var now = DateTimeOffset.UtcNow;
+        Save(Layers.AddNormal(hours, _config.MaxWindHours, now), now);
+        _lowWind.OnWoundReceived(TimeSpan.FromHours(hours), pluginName);
+    }
+
+    /// <summary>
     /// Quest board wind: normal wind up to max, then quest overwind, so the two reach at most twice
     /// <see cref="Configuration.MaxWindHours"/> (<see cref="QuestRewardRules.OverwindCapHours"/>). Still emits the vague
     /// wound RP echo, sized to the reward.
